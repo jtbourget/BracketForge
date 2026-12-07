@@ -1,0 +1,12 @@
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.suo
+*.db
+*.db-shm
+*.db-wal
+efbundle
+efbundle.exe
+appsettings.Production.local.json

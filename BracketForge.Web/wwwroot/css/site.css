@@ -1,0 +1,224 @@
+:root {
+  --bf-bg: #0b1120;
+  --bf-surface: #111827;
+  --bf-surface-2: #1e293b;
+  --bf-border: #334155;
+  --bf-text: #f1f5f9;
+  --bf-muted: #94a3b8;
+  --bf-accent: #38bdf8;
+  --bf-win: #10b981;
+  --bf-ready: #f59e0b;
+}
+
+body.bf-body {
+  background: radial-gradient(circle at top right, #172554 0%, var(--bf-bg) 55%);
+  color: var(--bf-text);
+  min-height: 100vh;
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.bf-header {
+  background: rgba(15, 23, 42, 0.9);
+  border-bottom: 1px solid var(--bf-border);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.bf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.bf-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  color: #0b1120;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.bf-subtitle {
+  color: var(--bf-muted);
+  font-size: 0.85rem;
+}
+
+.bf-panel {
+  background: rgba(17, 24, 39, 0.92);
+  border: 1px solid var(--bf-border);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+}
+
+.bf-list-card {
+  background: var(--bf-surface-2);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+  text-align: left;
+  width: 100%;
+  color: var(--bf-text);
+}
+
+.bf-list-card:hover {
+  border-color: var(--bf-accent);
+}
+
+.bf-list-card.active {
+  border-color: var(--bf-accent);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.bf-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.bf-pill-muted { background: #334155; color: #cbd5e1; }
+.bf-pill-healthy { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+.bf-pill-unhealthy { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+.bf-pill-progress { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+.bf-pill-completed { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+
+.bf-champion-banner {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.15));
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  color: #ecfdf5;
+}
+
+.bf-bracket-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+
+.bf-bracket-grid {
+  display: flex;
+  gap: 1.5rem;
+  min-width: 760px;
+  align-items: stretch;
+}
+
+.bf-round-col {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+}
+
+.bf-round-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bf-muted);
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+
+.bf-round-matches {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 0.75rem;
+}
+
+.bf-match-card {
+  background: var(--bf-surface-2);
+  border: 1px solid var(--bf-border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bf-match-card.ready {
+  border-color: rgba(245, 158, 11, 0.7);
+  cursor: pointer;
+}
+
+.bf-match-card.ready:hover {
+  border-color: var(--bf-ready);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+}
+
+.bf-match-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  background: rgba(15, 23, 42, 0.65);
+  font-size: 0.7rem;
+  color: var(--bf-muted);
+}
+
+.bf-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.85rem;
+  border-top: 1px solid rgba(51, 65, 85, 0.6);
+}
+
+.bf-slot.winner {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.bf-slot.tbd {
+  color: #64748b;
+  font-style: italic;
+}
+
+.bf-seed {
+  display: inline-block;
+  min-width: 1.4rem;
+  color: var(--bf-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.bf-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-left: 0.5rem;
+}
+
+.bf-modal {
+  background: var(--bf-surface);
+  color: var(--bf-text);
+  border: 1px solid var(--bf-border);
+}
+
+.bf-input {
+  background: var(--bf-surface-2);
+  color: var(--bf-text);
+  border-color: var(--bf-border);
+}
+
+.bf-input:focus {
+  background: var(--bf-surface-2);
+  color: var(--bf-text);
+  border-color: var(--bf-accent);
+}

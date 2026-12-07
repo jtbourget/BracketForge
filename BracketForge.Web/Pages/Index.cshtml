@@ -1,0 +1,152 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Tournament Bracket Hub";
+}
+
+<div class="row g-3 bf-workspace">
+    <!-- Left Sidebar: Tournaments -->
+    <aside class="col-12 col-lg-3">
+        <div class="bf-panel h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h6 mb-0 text-uppercase tracking-wide text-secondary fw-bold">Tournaments</h2>
+                <button id="refreshListBtn" class="btn btn-outline-secondary btn-sm py-0 px-2" title="Refresh">Refresh</button>
+            </div>
+            <div id="tournamentList" class="d-flex flex-column gap-2">
+                <div class="text-secondary small">Loading brackets...</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Panel: Bracket Tree -->
+    <section class="col-12 col-lg-9">
+        <div class="bf-panel h-100">
+            <div id="emptyState" class="text-center py-5 d-none">
+                <h3 class="h5 text-light mb-2">No Tournament Selected</h3>
+                <p class="text-secondary mb-3">Create a new 8 to 16 seed bracket or pick one from the left.</p>
+                <button id="emptyCreateBtn" class="btn btn-primary btn-sm">Create Tournament</button>
+            </div>
+
+            <div id="tournamentView" class="d-none">
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 pb-3 mb-3 border-bottom border-secondary-subtle">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <h1 id="tvName" class="h4 mb-0 text-white fw-bold"></h1>
+                            <span id="tvStatus" class="bf-pill"></span>
+                        </div>
+                        <div class="text-secondary small mt-1">
+                            <span id="tvGame"></span> &middot;
+                            <span id="tvSeeds"></span> &middot;
+                            <span id="tvProgress"></span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button id="resetBracketBtn" class="btn btn-outline-warning btn-sm">Reset Bracket</button>
+                        <button id="deleteBracketBtn" class="btn btn-outline-danger btn-sm">Delete</button>
+                    </div>
+                </div>
+
+                <div id="championBanner" class="bf-champion-banner d-none mb-3">
+                    <div>
+                        <div class="small text-uppercase fw-bold opacity-75">Tournament Champion</div>
+                        <div id="championName" class="fs-5 fw-bold"></div>
+                    </div>
+                </div>
+
+                <div id="bracketTreeWrapper" class="bf-bracket-scroll">
+                    <div id="bracketTree" class="bf-bracket-grid"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Score Entry Modal -->
+<div class="modal fade" id="scoreModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bf-modal">
+            <div class="modal-header border-secondary-subtle">
+                <h5 class="modal-title fw-bold" id="scoreModalTitle">Record Match Score</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="scoreForm">
+                <div class="modal-body">
+                    <input type="hidden" id="scoreMatchId" />
+                    <div class="row g-3 align-items-center">
+                        <div class="col-7">
+                            <label for="scoreAInput" id="scoreALabel" class="form-label fw-semibold mb-0"></label>
+                            <div id="scoreASeed" class="small text-secondary"></div>
+                        </div>
+                        <div class="col-5">
+                            <input type="number" min="0" max="9999" required class="form-control bf-input text-center fw-bold fs-5" id="scoreAInput" />
+                        </div>
+
+                        <div class="col-7">
+                            <label for="scoreBInput" id="scoreBLabel" class="form-label fw-semibold mb-0"></label>
+                            <div id="scoreBSeed" class="small text-secondary"></div>
+                        </div>
+                        <div class="col-5">
+                            <input type="number" min="0" max="9999" required class="form-control bf-input text-center fw-bold fs-5" id="scoreBInput" />
+                        </div>
+                    </div>
+                    <div id="scoreError" class="alert alert-danger py-2 px-3 small mt-3 d-none"></div>
+                </div>
+                <div class="modal-footer border-secondary-subtle">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success btn-sm fw-semibold px-3">Submit &amp; Advance Winner</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Create Tournament Modal -->
+<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content bf-modal">
+            <div class="modal-header border-secondary-subtle">
+                <h5 class="modal-title fw-bold">Create Single-Elimination Tournament</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="createForm">
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <label for="createName" class="form-label small fw-semibold">Tournament Name</label>
+                            <input type="text" id="createName" class="form-control bf-input" placeholder="Spring Cornhole Classic" required maxlength="120" />
+                        </div>
+                        <div class="col-md-4">
+                            <label for="createGame" class="form-label small fw-semibold">Game / Sport</label>
+                            <input type="text" id="createGame" class="form-control bf-input" placeholder="Bags / Ping Pong / Smash" required maxlength="60" />
+                        </div>
+                        <div class="col-md-3">
+                            <label for="createCount" class="form-label small fw-semibold">Seeds (8–16)</label>
+                            <select id="createCount" class="form-select bf-input">
+                                <option value="8" selected>8 Seeds</option>
+                                <option value="9">9 Seeds (7 R1 Byes)</option>
+                                <option value="10">10 Seeds (6 R1 Byes)</option>
+                                <option value="11">11 Seeds (5 R1 Byes)</option>
+                                <option value="12">12 Seeds (4 R1 Byes)</option>
+                                <option value="13">13 Seeds (3 R1 Byes)</option>
+                                <option value="14">14 Seeds (2 R1 Byes)</option>
+                                <option value="15">15 Seeds (1 R1 Bye)</option>
+                                <option value="16">16 Seeds</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="small fw-semibold text-secondary">Seeded Participants (1 = Top Seed)</span>
+                        <button type="button" id="fillSampleBtn" class="btn btn-outline-info btn-sm py-0 px-2">Auto-Fill Sample Roster</button>
+                    </div>
+                    <div id="participantInputs" class="row g-2"></div>
+                    <div id="createError" class="alert alert-danger py-2 px-3 small mt-3 d-none"></div>
+                </div>
+                <div class="modal-footer border-secondary-subtle">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm fw-semibold px-3">Generate Bracket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
