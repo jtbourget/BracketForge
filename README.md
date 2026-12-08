@@ -1,6 +1,6 @@
 # BracketForge — Automated Single-Elimination Tournament Engine
 
-An end-to-end **.NET 10 ASP.NET Core** Web API & Razor Pages application for running 8-to-16-seed single-elimination tournaments, backed by **Azure SQL Database** via **Entity Framework Core** migrations, structured **`ILogger<T>`** telemetry, **xUnit** unit & integration tests, and **GitHub Actions** CI/CD deployment to **Azure App Service**.
+An end-to-end **.NET 10 ASP.NET Core** Web API & Razor Pages application for running 8-to-16-seed single-elimination tournaments, backed by **Azure Database for PostgreSQL Flexible Server** via **Entity Framework Core** migrations and **Azure Managed Identity**, structured **`ILogger<T>`** telemetry, **xUnit** unit & integration tests, and **GitHub Actions** OIDC CI/CD deployment to **Azure Container Apps**.
 
 ---
 
@@ -8,12 +8,12 @@ An end-to-end **.NET 10 ASP.NET Core** Web API & Razor Pages application for run
 
 | Pillar | Implementation |
 | :--- | :--- |
-| **CI/CD Pipeline** | [deploy.yml](.github/workflows/deploy.yml) triggers on `push` and `pull_request` to `main`, compiles in `Release`, gates on `dotnet test`, publishes artifacts, and deploys via `azure/webapps-deploy@v3`. |
-| **Azure Deployment** | Single-app deployment to Azure App Service with `/health` DB probe and configuration injected via Azure App Settings / Connection Strings (no hardcoded secrets). |
-| **Data Tier & Persistence** | `Tournament`, `Participant`, and `BracketMatch` relational schema in `TournamentDbContext` with unique composite indexes, self-referencing `NextMatchId`, optimistic concurrency (`Version`), and SQL Server EF Core migrations (`BracketForge.Web/Migrations`). |
-| **Azure Ecosystem** | Official `Microsoft.EntityFrameworkCore.SqlServer` with `EnableRetryOnFailure()` transient fault handling and scoped DI (`ITournamentService`, `IBracketSeedingService`). |
+| **CI/CD Pipeline** | [deploy.yml](.github/workflows/deploy.yml) triggers on `push` / `pull_request` to `main`, compiles in `Release`, gates on `dotnet test`, builds & pushes the Docker image to ACR (`acrwp1f26c6f36039`), and deploys via `scripts/deploy-app.py`. |
+| **Azure Deployment** | Containerized deployment to Azure Container Apps (`wp1-s01-pilot` in `rg-wp1-f26-s01`) with `/health` DB probe and zero-secret Managed Identity auth (`id-wp1-f26-s01-runtime`). |
+| **Data Tier & Persistence** | `Tournament`, `Participant`, and `BracketMatch` relational schema (`bf_tournaments`, `bf_participants`, `bf_matches`) in `TournamentDbContext` with unique composite indexes, self-referencing `NextMatchId`, optimistic concurrency (`Version`), and PostgreSQL EF Core migrations (`BracketForge.Web/Migrations`). |
+| **Azure Ecosystem** | `Npgsql.EntityFrameworkCore.PostgreSQL` + `Azure.Identity` (`DefaultAzureCredential`) token provider against `wp1-s01-pg-centralus.postgres.database.azure.com` with `EnableRetryOnFailure()` transient fault resiliency. |
 | **Automated Testing** | `BracketForge.Tests` xUnit suite covering seeding order, BYE promotion, score & state-machine rules, cascading round progression, and full HTTP API integration tests via `WebApplicationFactory<Program>`. |
-| **Application Logging** | Parameterized structured logging (`ILogger<TournamentService>`, `ILogger<TournamentsController>`) across tournament creation, score validation, round advancement, champion crowning, and error handling. |
+| **Application Logging** | Parameterized structured logging (`ILogger<TournamentService>`, `ILogger<TournamentsController>`) across tournament creation, score validation, round advancement, champion crowning, and error handling, viewable in Azure Container Apps / Log Analytics (`law-wp1-f26-s01`). |
 
 ---
 
@@ -30,19 +30,20 @@ In `Development`, [appsettings.Development.json](BracketForge.Web/appsettings.De
 
 ---
 
-## Azure App Service + Azure SQL Setup
+## GitHub Actions OIDC Setup (Azure `rg-wp1-f26-s01`)
 
-1. **Provision Azure SQL Database & Azure App Service (.NET 10 LTS)**.
-2. **Configure Azure App Service Settings** (never commit credentials):
-   - Connection String `DefaultConnection` (Type: `SQLAzure`): your Azure SQL connection string.
-   - App Setting `Database__Provider` = `SqlServer`
-   - App Setting `ASPNETCORE_ENVIRONMENT` = `Production`
-3. **Optional EF Core Migration Bundle** (runs against Azure SQL directly):
+1. **Add a Federated Credential** to `id-wp1-f26-s01` for your new GitHub repository (`<owner>/<repo>`):
    ```powershell
-   dotnet ef migrations bundle --project BracketForge.Web/BracketForge.Web.csproj -o ./efbundle
+   az identity federated-credential create `
+     --name bracketforge-main `
+     --identity-name id-wp1-f26-s01 `
+     --resource-group rg-wp1-f26-s01 `
+     --issuer https://token.actions.githubusercontent.com `
+     --subject "repo:<owner>/<repo>:ref:refs/heads/main" `
+     --audience api://AzureADTokenExchange
    ```
-   *(Startup also runs `Database.MigrateAsync()` automatically when connected to SQL Server.)*
-4. **Configure GitHub Repository Secrets & Variables**:
-   - Secret `AZURE_WEBAPP_PUBLISH_PROFILE`: downloaded publish profile XML from Azure App Service.
-   - Variable `AZURE_WEBAPP_NAME`: your Azure App Service name (defaults to `app-bracketforge`).
-5. **Enable App Service Log Stream** in Azure Portal (`App Service logs` -> `Application logging (Filesystem)` = `Information`) to view live structured `ILogger` events.
+2. **Set GitHub Repository Variables** (`Settings -> Secrets and variables -> Actions -> Variables`):
+   - `AZURE_CLIENT_ID`: client ID of `id-wp1-f26-s01`
+   - `AZURE_TENANT_ID`: your Entra tenant ID
+   - *(Optional overrides, defaulted in `deploy.yml`)*: `AZURE_SUBSCRIPTION_ID`, `RESOURCE_GROUP`, `CONTAINER_APP_NAME` (`wp1-s01-pilot`), `PGDATABASE` (`wp1_f26_s01`).
+3. **Push to `main`** to run tests, build/push the image to ACR, and deploy to `https://wp1-s01-pilot.bluebeach-4ef0ca2e.eastus2.azurecontainerapps.io`.

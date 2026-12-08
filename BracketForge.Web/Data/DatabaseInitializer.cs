@@ -15,9 +15,9 @@ public static class DatabaseInitializer
         var db = scope.ServiceProvider.GetRequiredService<TournamentDbContext>();
         var tournamentService = scope.ServiceProvider.GetRequiredService<ITournamentService>();
 
-        if (db.Database.IsSqlServer())
+        if (db.Database.IsNpgsql())
         {
-            logger.LogInformation("Applying pending EF Core SQL Server migrations");
+            logger.LogInformation("Applying pending EF Core PostgreSQL migrations");
             await db.Database.MigrateAsync();
         }
         else

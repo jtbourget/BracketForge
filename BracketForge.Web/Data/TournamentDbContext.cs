@@ -23,6 +23,7 @@ public class TournamentDbContext : DbContext
 
         modelBuilder.Entity<Tournament>(entity =>
         {
+            entity.ToTable("bf_tournaments");
             entity.HasKey(t => t.Id);
             entity.Property(t => t.Name).IsRequired().HasMaxLength(120);
             entity.Property(t => t.GameOrSport).IsRequired().HasMaxLength(60);
@@ -37,6 +38,7 @@ public class TournamentDbContext : DbContext
 
         modelBuilder.Entity<Participant>(entity =>
         {
+            entity.ToTable("bf_participants");
             entity.HasKey(p => p.Id);
             entity.Property(p => p.Name).IsRequired().HasMaxLength(80);
             entity.Property(p => p.Tag).HasMaxLength(16);
@@ -51,6 +53,7 @@ public class TournamentDbContext : DbContext
 
         modelBuilder.Entity<BracketMatch>(entity =>
         {
+            entity.ToTable("bf_matches");
             entity.HasKey(m => m.Id);
             entity.Property(m => m.Label).IsRequired().HasMaxLength(64);
             entity.Property(m => m.Status).HasConversion<string>().HasMaxLength(24);
