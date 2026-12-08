@@ -93,9 +93,6 @@ body.bf-body {
   letter-spacing: 0.03em;
 }
 
-.bf-pill-muted { background: #334155; color: #cbd5e1; }
-.bf-pill-healthy { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
-.bf-pill-unhealthy { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
 .bf-pill-progress { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
 .bf-pill-completed { background: rgba(16, 185, 129, 0.2); color: #34d399; }
 

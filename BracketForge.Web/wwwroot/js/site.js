@@ -26,23 +26,6 @@
             .replaceAll('"', "&quot;");
     }
 
-    async function checkHealth() {
-        const badge = document.getElementById("healthBadge");
-        try {
-            const res = await fetch("/health");
-            if (res.ok) {
-                badge.textContent = "Azure / DB Healthy";
-                badge.className = "bf-pill bf-pill-healthy";
-            } else {
-                badge.textContent = "DB Unhealthy";
-                badge.className = "bf-pill bf-pill-unhealthy";
-            }
-        } catch {
-            badge.textContent = "API Offline";
-            badge.className = "bf-pill bf-pill-unhealthy";
-        }
-    }
-
     async function loadTournaments(selectId = null) {
         const res = await fetch("/api/tournaments");
         state.tournaments = await res.json();
@@ -336,6 +319,5 @@
     document.getElementById("fillSampleBtn")?.addEventListener("click", fillSampleParticipants);
     document.getElementById("refreshListBtn")?.addEventListener("click", () => loadTournaments(state.activeId));
 
-    checkHealth();
     loadTournaments();
 })();
